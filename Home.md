@@ -59,6 +59,7 @@ cmake -Wno-dev -G 'Unix Makefiles' \
   -DCMAKE_C_COMPILER=$installdir/bin/clang \
   -DCMAKE_CXX_COMPILER=$installdir/bin/clang++ \
   -DCMAKE_Fortran_COMPILER=$installdir/bin/flang \
+  -DFLANG_LLVM_EXTENSIONS=on \
   -DLLVM_CONFIG=$installdir/bin/llvm-config \
   -DLLVM_TARGETS_TO_BUILD="X86;AArch64" \
   -DLLVM_EXTERNAL_LIT="$llvm_lit" \
