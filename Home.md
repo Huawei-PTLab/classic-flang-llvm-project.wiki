@@ -8,11 +8,11 @@ Sample script (adapted from [upstream instructions](https://github.com/flang-com
 buildtype=Debug
 installdir=$PWD/install
 
-if [ ! -d classic-flang-llvm ]; then
-  git clone https://github.com/Huawei-PTLab/classic-flang-llvm
+if [ ! -d classic-flang-llvm-project ]; then
+  git clone -b release_12x https://github.com/Huawei-PTLab/classic-flang-llvm-project
 fi
 if [ ! -d flang ]; then
-  git clone https://github.com/flang-compiler/flang
+  git clone -b llvm12-upgrade https://github.com/Huawei-PTLab/flang
 fi
 
 mkdir -p build/llvm
@@ -27,8 +27,8 @@ cmake -G Ninja \
   -DLLVM_ENABLE_ASSERTIONS=on \
   -DLLVM_OPTIMIZED_TABLEGEN=on \
   -DLLVM_TARGETS_TO_BUILD="X86;AArch64" \
-  ../../classic-flang-llvm/llvm || exit 1
-ninja -j1 install || exit 1
+  ../../classic-flang-llvm-project/llvm || exit 1
+ninja check-all install || exit 1
 popd
 
 if ! llvm_lit="$(realpath --canonicalize-existing $PWD/build/llvm/bin/llvm-lit 2>/dev/null)" || \
@@ -42,8 +42,8 @@ pushd build/libpgmath
 cmake -G Ninja \
   -DCMAKE_BUILD_TYPE=$buildtype \
   -DCMAKE_INSTALL_PREFIX=$installdir \
-  -DCMAKE_C_COMPILER=gcc \
-  -DCMAKE_CXX_COMPILER=g++ \
+  -DCMAKE_C_COMPILER=$installdir/bin/clang \
+  -DCMAKE_CXX_COMPILER=$installdir/bin/clang++ \
   -DLLVM_CONFIG=$installdir/bin/llvm-config \
   -DLLVM_TARGETS_TO_BUILD="X86;AArch64" \
   -DLIBPGMATH_LLVM_LIT_EXECUTABLE="$llvm_lit" \
@@ -59,12 +59,16 @@ cmake -Wno-dev -G 'Unix Makefiles' \
   -DCMAKE_C_COMPILER=$installdir/bin/clang \
   -DCMAKE_CXX_COMPILER=$installdir/bin/clang++ \
   -DCMAKE_Fortran_COMPILER=$installdir/bin/flang \
+  -DCMAKE_Fortran_COMPILER_ID=Flang \
+  -DWITH_WERROR=no \
   -DFLANG_LLVM_EXTENSIONS=on \
+  -DLLVM_INCLUDE_DOCS=on \
+  -DLLVM_ENABLE_DOXYGEN=on \
   -DLLVM_CONFIG=$installdir/bin/llvm-config \
   -DLLVM_TARGETS_TO_BUILD="X86;AArch64" \
   -DLLVM_EXTERNAL_LIT="$llvm_lit" \
   ../../flang || exit 1
-make -j2 install || exit 1
+make -j8 install || exit 1
 make check-all || exit 1
 popd
 
