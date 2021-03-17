@@ -1,4 +1,4 @@
-# Building classic Flang on LLVM 10
+# Building classic Flang on LLVM 12
 
 Sample script (adapted from [upstream instructions](https://github.com/flang-compiler/flang/wiki/Building-Flang)):
 
