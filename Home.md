@@ -9,10 +9,10 @@ buildtype=Debug
 installdir=$PWD/install
 
 if [ ! -d classic-flang-llvm-project ]; then
-  git clone -b release_12x https://github.com/Huawei-PTLab/classic-flang-llvm-project
+  git clone -b release_12x https://github.com/flang-compiler/classic-flang-llvm-project
 fi
 if [ ! -d flang ]; then
-  git clone -b llvm12-upgrade https://github.com/Huawei-PTLab/flang
+  git clone https://github.com/flang-compiler/flang
 fi
 
 mkdir -p build/llvm
